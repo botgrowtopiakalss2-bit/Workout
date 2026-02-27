@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="LeanFit16W">
+<title>LeanFit 16 Weeks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--card:#1c2333;--border:#30363d;
+  --green:#00e676;--green2:#00c853;--orange:#ff6d00;--orange2:#ff9100;
+  --red:#ff3d71;--blue:#00b4d8;--text:#e6edf3;--muted:#8b949e;
+  --radius:14px;--shadow:0 4px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-logo{font-family:'Rajdhani',sans-serif;font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--green),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.splash-sub{color:var(--muted);font-size:.9rem;margin-top:.5rem;letter-spacing:2px;text-transform:uppercase}
+.splash-bar{width:180px;height:3px;background:var(--border);border-radius:2px;margin-top:2rem;overflow:hidden}
+.splash-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--orange));border-radius:2px;animation:fill 1.5s ease forwards}
+@keyframes fill{from{width:0}to{width:100%}}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100%;visibility:hidden}
+#app.ready{visibility:visible}
+.page{flex:1;overflow-y:auto;padding:1rem;padding-bottom:80px;display:none}
+.page.active{display:block}
+
+/* ── BOTTOM NAV ── */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:.6rem .2rem .4rem;gap:3px;border:none;background:none;color:var(--muted);font-size:.62rem;font-family:'Nunito',sans-serif;cursor:pointer;transition:color .2s}
+.nav-btn.active{color:var(--green)}
+.nav-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active svg{stroke:var(--green)}
+
+/* ── TYPOGRAPHY & CARDS ── */
+h2{font-family:'Rajdhani',sans-serif;font-size:1.6rem;font-weight:700;letter-spacing:.5px}
+h3{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:.8rem}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.tag-green{background:rgba(0,230,118,.15);color:var(--green)}
+.tag-orange{background:rgba(255,109,0,.15);color:var(--orange2)}
+.tag-blue{background:rgba(0,180,216,.15);color:var(--blue)}
+.tag-red{background:rgba(255,61,113,.15);color:var(--red)}
+.label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem}
+.value{font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700}
+.row{display:flex;gap:.8rem;align-items:center}
+.col{flex:1}
+.mt{margin-top:.8rem}
+.sep{height:1px;background:var(--border);margin:.8rem 0}
+
+/* ── PROGRESS BAR ── */
+.prog-wrap{background:var(--border);border-radius:10px;height:8px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--green),var(--orange));transition:width .5s ease}
+.prog-mini{height:4px}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.2rem;border-radius:var(--radius);border:none;font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .2s;width:100%}
+.btn-green{background:linear-gradient(135deg,var(--green),var(--green2));color:#000}
+.btn-green:active{transform:scale(.97)}
+.btn-orange{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-sm{padding:.4rem .8rem;font-size:.8rem;width:auto}
+.btn-icon{width:44px;height:44px;padding:0;flex-shrink:0}
+
+/* ── INPUTS ── */
+input,select{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.65rem .9rem;color:var(--text);font-family:'Nunito',sans-serif;font-size:.95rem;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+select option{background:var(--surface)}
+.input-group{margin-bottom:.8rem}
+.input-group .label{margin-bottom:.4rem}
+
+/* ── TOGGLE ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.4rem 0}
+.toggle{position:relative;width:46px;height:26px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:13px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:20px;height:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--green)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px)}
+
+/* ── CHECKLIST ── */
+.check-item{display:flex;align-items:center;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.check-item:last-child{border-bottom:none}
+.check-box{width:24px;height:24px;border-radius:7px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.check-box.done{background:var(--green);border-color:var(--green)}
+.check-box.done::after{content:'✓';color:#000;font-size:.75rem;font-weight:900}
+.check-text{font-size:.9rem;flex:1}
+.check-text.done{text-decoration:line-through;color:var(--muted)}
+
+/* ── TIMER ── */
+#timer-display{font-family:'Rajdhani',sans-serif;font-size:4rem;font-weight:700;text-align:center;letter-spacing:2px;color:var(--green)}
+.timer-label{text-align:center;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem}
+.timer-ring{display:flex;justify-content:center;margin:.5rem 0}
+.timer-controls{display:flex;gap:.8rem;margin-top:.8rem}
+.timer-controls .btn{flex:1}
+
+/* ── EXERCISE ANIMATION ── */
+.anim-wrap{background:var(--surface);border-radius:var(--radius);padding:1rem;display:flex;justify-content:center;align-items:center;min-height:160px;position:relative;overflow:hidden}
+.anim-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,230,118,.05) 0%,transparent 70%)}
+
+/* Stick Figure Base */
+.stick{position:absolute;bottom:20px}
+.s-head{width:28px;height:28px;border-radius:50%;border:3px solid var(--green);position:absolute;left:50%;transform:translateX(-50%);top:0}
+.s-body{width:3px;height:40px;background:var(--green);position:absolute;left:50%;transform:translateX(-50%);top:28px}
+.s-arm-l,.s-arm-r{width:3px;height:30px;background:var(--green);position:absolute;top:35px;transform-origin:top center}
+.s-arm-l{left:calc(50% - 18px);transform:rotate(-30deg)}
+.s-arm-r{right:calc(50% - 18px);transform:rotate(30deg)}
+.s-leg-l,.s-leg-r{width:3px;height:38px;background:var(--green);position:absolute;top:68px;transform-origin:top center}
+.s-leg-l{left:calc(50% - 12px);transform:rotate(-15deg)}
+.s-leg-r{right:calc(50% - 12px);transform:rotate(15deg)}
+.ground{position:absolute;bottom:10px;left:10%;right:10%;height:2px;background:var(--border);border-radius:1px}
+
+/* Exercise-specific animations */
+.anim-pushup .stick{animation:pushupMove 1.5s ease-in-out infinite}
+.anim-pushup .s-arm-l,.anim-pushup .s-arm-r{animation:pushupArm 1.5s ease-in-out infinite}
+@keyframes pushupMove{0%,100%{bottom:30px}50%{bottom:10px}}
+@keyframes pushupArm{0%,100%{transform:rotate(-60deg)}50%{transform:rotate(-90deg)}}
+
+.anim-squat .stick{animation:squatMove 1.5s ease-in-out infinite}
+@keyframes squatMove{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(.72) translateY(16px)}}
+
+.anim-situp .s-body{animation:situpBody 1.8s ease-in-out infinite;transform-origin:bottom center}
+@keyframes situpBody{0%,100%{transform:translateX(-50%) rotate(0deg)}50%{transform:translateX(-50%) rotate(-60deg)}}
+
+.anim-plank .stick{animation:plankAnim 2s ease-in-out infinite}
+@keyframes plankAnim{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-7deg)}}
+
+.anim-mc .stick{animation:mcAnim 0.6s ease-in-out infinite}
+.anim-mc .s-leg-l{animation:mcLeg1 0.6s ease-in-out infinite}
+.anim-mc .s-leg-r{animation:mcLeg2 0.6s ease-in-out infinite}
+@keyframes mcAnim{0%,100%{bottom:15px}}
+@keyframes mcLeg1{0%,100%{transform:rotate(-60deg)}50%{transform:rotate(10deg)}}
+@keyframes mcLeg2{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-60deg)}}
+
+.anim-jumpsquat .stick{animation:jsAnim 1.2s ease-in-out infinite}
+@keyframes jsAnim{0%{bottom:10px;transform:scaleY(.72)}40%{bottom:10px;transform:scaleY(.72)}60%{bottom:50px;transform:scaleY(1.05)}80%,100%{bottom:10px;transform:scaleY(1)}}
+
+.anim-lunge .stick{animation:lungeAnim 1.6s ease-in-out infinite}
+@keyframes lungeAnim{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+
+.anim-burpee .stick{animation:burpeeAnim 2s ease-in-out infinite}
+@keyframes burpeeAnim{0%{bottom:10px;transform:scaleY(.5) rotate(0)}25%{bottom:8px;transform:scaleY(.4) rotate(90deg)}50%{bottom:8px;transform:scaleY(.4) rotate(90deg)}75%{bottom:50px;transform:scaleY(1) rotate(0)}100%{bottom:10px;transform:scaleY(1) rotate(0)}}
+
+.ex-name{font-family:'Rajdhani',sans-serif;font-size:1.1rem;color:var(--green);text-align:center;font-weight:700;margin-top:.5rem}
+.ex-detail{text-align:center;color:var(--muted);font-size:.78rem}
+
+/* ── EXERCISE LIST ── */
+.ex-item{padding:.8rem 0;border-bottom:1px solid var(--border)}
+.ex-item:last-child{border-bottom:none}
+.ex-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem}
+.ex-title{font-weight:700;font-size:.95rem}
+.ex-sets{font-family:'Rajdhani',sans-serif;font-size:.95rem;color:var(--orange2);font-weight:600}
+.ex-prog{height:3px;background:var(--border);border-radius:2px;margin-top:.5rem}
+.ex-prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s}
+
+/* ── CHART ── */
+#weightChart,#waistChart{width:100%;max-width:100%;border-radius:10px}
+
+/* ── MODAL ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;visibility:hidden;opacity:0;transition:.3s}
+.modal-backdrop.open{visibility:visible;opacity:1}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:1.5rem;width:100%;max-height:85vh;overflow-y:auto;transform:translateY(100%);transition:.3s}
+.modal-backdrop.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 1.2rem}
+
+/* ── PHASE BADGE ── */
+.phase-badge{display:flex;align-items:center;gap:.5rem;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.2);border-radius:10px;padding:.6rem 1rem;margin-bottom:.8rem}
+.phase-num{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;color:var(--green);line-height:1}
+.phase-info{flex:1}
+.phase-name{font-weight:700;font-size:.95rem}
+.phase-desc{color:var(--muted);font-size:.75rem}
+
+/* ── WEEK DOTS ── */
+.week-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:.5rem}
+.wk-dot{aspect-ratio:1;border-radius:4px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted);font-weight:700;cursor:pointer;transition:.2s}
+.wk-dot.done{background:var(--green2);color:#000}
+.wk-dot.current{background:var(--orange);color:#fff;box-shadow:0 0 8px var(--orange)}
+.wk-dot.future{opacity:.4}
+
+/* ── MEAL CARD ── */
+.meal-card{border-left:3px solid var(--green);padding-left:.8rem;margin-bottom:.8rem}
+.meal-time{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.meal-name{font-weight:700;font-size:.95rem;margin:.1rem 0}
+.meal-items{font-size:.82rem;color:var(--muted);line-height:1.6}
+.macro-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
+.macro{background:var(--surface);border-radius:6px;padding:3px 8px;font-size:.72rem;font-weight:700}
+
+/* ── WEIGHT LOG ── */
+.weight-log-item{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.weight-log-item:last-child{border-bottom:none}
+.wl-date{color:var(--muted);font-size:.8rem}
+.wl-val{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700}
+.wl-diff{font-size:.75rem;font-weight:700}
+.diff-down{color:var(--green)}
+.diff-up{color:var(--red)}
+
+/* ── NOTIF TOAST ── */
+#toast{position:fixed;top:1rem;left:1rem;right:1rem;z-index:9999;pointer-events:none}
+.toast-msg{background:var(--card);border:1px solid var(--green);border-radius:var(--radius);padding:.8rem 1rem;font-size:.88rem;font-weight:600;margin-bottom:.5rem;opacity:0;transform:translateY(-10px);transition:.3s;border-left:3px solid var(--green)}
+.toast-msg.show{opacity:1;transform:translateY(0)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── INSTALL BANNER ── */
+#install-banner{background:linear-gradient(135deg,rgba(0,230,118,.15),rgba(255,109,0,.1));border:1px solid rgba(0,230,118,.3);border-radius:var(--radius);padding:.8rem 1rem;display:none;align-items:center;gap:.8rem;margin-bottom:.8rem}
+#install-banner.show{display:flex}
+.install-icon{font-size:1.5rem}
+.install-text{flex:1;font-size:.82rem;line-height:1.4}
+.install-text strong{color:var(--green)}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-logo">LEAN<br>FIT</div>
+  <div class="splash-sub">16 Minggu Transformasi</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="app">
+  <!-- ═══ PAGE: DASHBOARD ═══ -->
+  <div class="page active" id="page-home">
+    <div id="install-banner">
+      <span class="install-icon">📲</span>
+      <div class="install-text"><strong>Install App</strong><br>Tambah ke Home Screen agar bisa offline</div>
+      <button class="btn btn-green btn-sm" onclick="triggerInstall()">Install</button>
+    </div>
+
+    <div class="row" style="margin-bottom:.8rem">
+      <div>
+        <h2 id="greet-text">Selamat Datang</h2>
+        <p style="color:var(--muted);font-size:.82rem" id="date-text"></p>
+      </div>
+      <div style="text-align:right">
+        <div class="tag tag-green" id="mode-badge">Normal</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem" id="week-label">Minggu 1</div>
+      </div>
+    </div>
+
+    <!-- 16-Week Progress -->
+    <div class="card">
+      <div class="row" style="margin-bottom:.6rem">
+        <div class="label" style="margin:0">PROGRES 16 MINGGU</div>
+        <div class="tag tag-orange" id="week-pct">0%</div>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" id="main-prog-fill" style="width:0%"></div></div>
+      <div class="week-grid mt" id="week-dots"></div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row">
+      <div class="card col" style="text-align:center">
+        <div class="label">BERAT</div>
+        <div class="value" id="stat-weight">-- kg</div>
+        <div style="font-size:.72rem;color:var(--muted)" id="stat-weight-diff">Target: 48–52 kg</div>
+      </div>
+      <div class="card col" style="text-align:center">
+        <div class="label">LINGKAR</div>
+        <div class="value" id="stat-waist">-- cm</div>
+        <div style="font-size:.72rem;color:var(--muted)">Perut</div>
+      </div>
+    </div>
+
+    <!-- Today's Checklist -->
+    <div class="card">
+      <div class="row" style="margin-bottom:.6rem">
+        <h3>Checklist Hari Ini</h3>
+        <span id="check-count" class="tag tag-green">0/0</span>
+      </div>
+      <div id="daily-checklist"></div>
+    </div>
+
+    <!-- Today Workout Preview -->
+    <div class="card">
+      <div class="row" style="margin-bottom:.6rem">
+        <h3>Latihan Hari Ini</h3>
+        <span id="workout-day-tag" class="tag tag-blue">Hari Aktif</span>
+      </div>
+      <div id="workout-preview"></div>
+      <div class="mt">
+        <button class="btn btn-green" onclick="goTo('workout')">
+          <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#000;fill:none;stroke-width:2.5"><polygon points="5,3 19,12 5,21"/></svg>
+          Mulai Workout
+        </button>
+      </div>
+    </div>
+
+    <!-- Fasting Countdown if Ramadan mode -->
+    <div class="card" id="fasting-card" style="display:none">
+      <h3 style="margin-bottom:.5rem">🌙 Puasa Ramadan</h3>
+      <div class="row">
+        <div class="col" style="text-align:center">
+          <div class="label">SAHUR</div>
+          <div class="value" id="sahur-time" style="color:var(--orange2)">04:30</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">IFTAR</div>
+          <div class="value" id="iftar-time" style="color:var(--green)">18:00</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">SISA</div>
+          <div class="value" id="fast-remain" style="font-size:1.1rem;color:var(--blue)">--:--</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: WORKOUT ═══ -->
+  <div class="page" id="page-workout">
+    <div class="row" style="margin-bottom:.8rem">
+      <h2>Workout</h2>
+      <div id="phase-tag" class="tag tag-orange">Fase 1</div>
+    </div>
+
+    <div class="phase-badge" id="phase-info-box">
+      <div class="phase-num" id="ph-num">1</div>
+      <div class="phase-info">
+        <div class="phase-name" id="ph-name">Fondasi</div>
+        <div class="phase-desc" id="ph-desc">Bangun kebiasaan dan teknik dasar</div>
+      </div>
+    </div>
+
+    <!-- Exercise Animation -->
+    <div class="card">
+      <div id="anim-container" class="anim-wrap anim-pushup">
+        <div class="ground"></div>
+        <div class="stick">
+          <div class="s-head"></div>
+          <div class="s-body"></div>
+          <div class="s-arm-l"></div>
+          <div class="s-arm-r"></div>
+          <div class="s-leg-l"></div>
+          <div class="s-leg-r"></div>
+        </div>
+      </div>
+      <div class="ex-name" id="current-ex-name">Push Up</div>
+      <div class="ex-detail" id="current-ex-detail">3 set × 10 reps</div>
+    </div>
+
+    <!-- Timer -->
+    <div class="card">
+      <div class="timer-label" id="timer-label">WAKTU ISTIRAHAT</div>
+      <div id="timer-display">00:00</div>
+      <svg class="timer-ring" width="100" height="10">
+        <rect x="0" y="3" width="100" height="4" rx="2" fill="var(--border)"/>
+        <rect id="timer-bar" x="0" y="3" width="0" height="4" rx="2" fill="var(--green)"/>
+      </svg>
+      <div class="timer-controls">
+        <button class="btn btn-green" id="timer-start-btn" onclick="timerStart()">▶ Mulai</button>
+        <button class="btn btn-ghost btn-icon" onclick="timerReset()">↺</button>
+        <button class="btn btn-ghost btn-sm" onclick="setRestTimer(60)">1m</button>
+        <button class="btn btn-ghost btn-sm" onclick="setRestTimer(90)">90s</button>
+        <button class="btn btn-ghost btn-sm" onclick="setRestTimer(120)">2m</button>
+      </div>
+    </div>
+
+    <!-- Exercise List -->
+    <div class="card" id="ex-list-card">
+      <h3 style="margin-bottom:.6rem">Program Hari Ini</h3>
+      <div id="exercise-list"></div>
+      <div class="mt">
+        <button class="btn btn-orange" onclick="completeWorkout()">✓ Selesai Workout</button>
+      </div>
+    </div>
+
+    <!-- Rest Day Message -->
+    <div class="card" id="rest-day-card" style="display:none;text-align:center;padding:2rem">
+      <div style="font-size:2.5rem">🛌</div>
+      <h3 style="margin:.5rem 0;color:var(--green)">Hari Istirahat</h3>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.6">Istirahat adalah bagian dari program. Tubuhmu sedang recovery dan membangun otot. Nikmati hari ini!</p>
+      <div style="margin-top:1rem;font-size:.8rem;color:var(--muted)">Tips: Jalan santai 20–30 menit atau stretching ringan sangat dianjurkan.</div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: NUTRITION ═══ -->
+  <div class="page" id="page-nutrition">
+    <div class="row" style="margin-bottom:.8rem">
+      <h2>Nutrisi</h2>
+      <div id="nut-mode-tag" class="tag tag-green">Normal</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="col" style="text-align:center">
+          <div class="label">KALORI TARGET</div>
+          <div class="value" id="cal-target" style="color:var(--orange2)">1600 kkal</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">PROTEIN</div>
+          <div class="value" id="prot-target" style="color:var(--blue)">100g</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">BERAT</div>
+          <div class="value" style="font-size:1rem;color:var(--green)">60.7kg</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="meal-plan-container"></div>
+
+    <!-- Food Reference -->
+    <div class="card">
+      <h3 style="margin-bottom:.6rem">📊 Referensi Makanan</h3>
+      <div style="font-size:.82rem;color:var(--muted);line-height:2">
+        🥚 1 Telur = 70 kkal, 6g protein<br>
+        🍗 100g Ayam Dada = 165 kkal, 31g protein<br>
+        🫘 100g Tempe = 193 kkal, 19g protein<br>
+        🍚 100g Nasi Putih = 130 kkal, 2.7g protein<br>
+        🥬 Sayur = 20–40 kkal, 2g protein<br>
+        💧 Air Putih = 0 kkal, esensial untuk fat loss
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.6rem">💊 Suplemen (Opsional)</h3>
+      <div style="font-size:.82rem;color:var(--muted);line-height:2">
+        • Telur cukup untuk protein harian<br>
+        • Vitamin C dari sayur/buah<br>
+        • Elektrolit dari air + garam saat puasa<br>
+        • Tidak perlu whey protein jika makan cukup
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: PROGRESS ═══ -->
+  <div class="page" id="page-progress">
+    <div class="row" style="margin-bottom:.8rem">
+      <h2>Progres</h2>
+      <button class="btn btn-ghost btn-sm" onclick="openLogModal()">+ Catat</button>
+    </div>
+
+    <!-- BMI Card -->
+    <div class="card">
+      <div class="row">
+        <div class="col" style="text-align:center">
+          <div class="label">BERAT AWAL</div>
+          <div class="value">60.7 kg</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">BERAT SEKARANG</div>
+          <div class="value" id="cur-weight-prog">-- kg</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">PERUBAHAN</div>
+          <div class="value" id="weight-change" style="font-size:1rem">--</div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="label">SISA MENUJU TARGET (52 kg)</div>
+      <div class="prog-wrap mt"><div class="prog-fill" id="weight-prog-bar" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.3rem">
+        <span>60.7 kg</span><span>52 kg</span>
+      </div>
+    </div>
+
+    <!-- Weight Chart -->
+    <div class="card">
+      <h3 style="margin-bottom:.6rem">📉 Grafik Berat Badan</h3>
+      <canvas id="weightChart" height="160"></canvas>
+    </div>
+
+    <!-- Waist Chart -->
+    <div class="card">
+      <h3 style="margin-bottom:.6rem">📐 Grafik Lingkar Perut</h3>
+      <canvas id="waistChart" height="140"></canvas>
+    </div>
+
+    <!-- Log History -->
+    <div class="card">
+      <div class="row" style="margin-bottom:.6rem">
+        <h3>Riwayat Pengukuran</h3>
+        <button class="btn btn-ghost btn-sm" style="color:var(--red);font-size:.7rem" onclick="clearLogs()">Hapus</button>
+      </div>
+      <div id="weight-log-list"><p style="color:var(--muted);font-size:.85rem;text-align:center;padding:1rem">Belum ada data. Catat berat badanmu sekarang!</p></div>
+    </div>
+
+    <!-- Workout Stats -->
+    <div class="card">
+      <h3 style="margin-bottom:.6rem">🏋️ Statistik Workout</h3>
+      <div class="row">
+        <div class="col" style="text-align:center">
+          <div class="label">TOTAL SESI</div>
+          <div class="value" id="stat-sessions">0</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">STREAK</div>
+          <div class="value" id="stat-streak" style="color:var(--orange2)">0 🔥</div>
+        </div>
+        <div class="col" style="text-align:center">
+          <div class="label">MINGGU KE</div>
+          <div class="value" id="stat-wk" style="color:var(--blue)">1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE: SETTINGS ═══ -->
+  <div class="page" id="page-settings">
+    <h2 style="margin-bottom:1rem">Pengaturan</h2>
+
+    <div class="card">
+      <h3 style="margin-bottom:.8rem">Mode & Profil</h3>
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:700">🌙 Mode Puasa Ramadan</div>
+          <div style="font-size:.75rem;color:var(--muted)">Aktifkan saat berpuasa</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="fasting-toggle" onchange="toggleFasting()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="sep"></div>
+      <div class="input-group">
+        <div class="label">WAKTU SAHUR</div>
+        <input type="time" id="sahur-input" value="04:30" onchange="saveSettings()">
+      </div>
+      <div class="input-group">
+        <div class="label">WAKTU IFTAR / BUKA PUASA</div>
+        <input type="time" id="iftar-input" value="18:00" onchange="saveSettings()">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.8rem">Program</h3>
+      <div class="input-group">
+        <div class="label">TANGGAL MULAI PROGRAM</div>
+        <input type="date" id="start-date-input" onchange="saveSettings()">
+      </div>
+      <div class="input-group">
+        <div class="label">BERAT BADAN AWAL (KG)</div>
+        <input type="number" id="init-weight-input" value="60.7" step="0.1" onchange="saveSettings()">
+      </div>
+      <button class="btn btn-orange" onclick="resetWeekPrompt()">🔄 Reset Minggu Program</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.6rem">Pengingat Harian</h3>
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:700">🔔 Notifikasi Workout</div>
+          <div style="font-size:.75rem;color:var(--muted)">Izinkan notifikasi browser</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="notif-toggle" onchange="toggleNotif()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="sep"></div>
+      <div class="input-group">
+        <div class="label">JAM PENGINGAT</div>
+        <input type="time" id="reminder-time" value="07:00" onchange="saveSettings()">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.6rem">Tentang Program</h3>
+      <div style="font-size:.82rem;color:var(--muted);line-height:1.8">
+        <strong style="color:var(--text)">Target:</strong> 60.7 kg → 48–52 kg (Lean Muscular)<br>
+        <strong style="color:var(--text)">Tinggi:</strong> 152 cm | IMT saat ini: ~26.2<br>
+        <strong style="color:var(--text)">Defisit kalori:</strong> ~400–500 kkal/hari<br>
+        <strong style="color:var(--text)">Protein:</strong> 1.6–2g / kg berat badan<br>
+        <strong style="color:var(--text)">Latihan:</strong> Bodyweight di rumah<br>
+        <strong style="color:var(--text)">Durasi:</strong> 16 minggu progresif
+      </div>
+    </div>
+
+    <!-- Install Instructions -->
+    <div class="card" style="border-color:rgba(0,230,118,.3)">
+      <h3 style="margin-bottom:.6rem">📲 Cara Install di Android</h3>
+      <div style="font-size:.82rem;line-height:2;color:var(--muted)">
+        <strong style="color:var(--green)">Metode 1 – Via GitHub Pages (Gratis):</strong><br>
+        1. Buka github.com/new di HP<br>
+        2. Buat repo baru, nama bebas<br>
+        3. Klik "Upload files" → upload file HTML ini<br>
+        4. Masuk Settings → Pages → Branch: main → Save<br>
+        5. Buka link pages yang diberikan di Chrome<br>
+        6. Klik ⋮ → "Add to Home screen"<br>
+        <br>
+        <strong style="color:var(--green)">Metode 2 – Via Netlify Drop:</strong><br>
+        1. Buka app.netlify.com/drop di Chrome HP<br>
+        2. Drag & drop file HTML ini<br>
+        3. Salin URL yang diberikan<br>
+        4. Buka URL → Chrome menu ⋮ → "Add to Home screen"<br>
+        <br>
+        <strong style="color:var(--orange2)">Catatan:</strong> App butuh HTTPS untuk install PWA. Kedua metode di atas gratis & cepat.
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn btn-ghost" onclick="exportData()">📤 Export Data (Copy JSON)</button>
+      <div class="mt">
+        <button class="btn btn-ghost" style="color:var(--red)" onclick="dangerReset()">⚠️ Reset Semua Data</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;color:var(--muted);font-size:.72rem;padding:1rem 0 2rem">
+      LeanFit 16W • Offline PWA • v1.0<br>Data tersimpan di perangkat kamu
+    </div>
+  </div>
+
+  <!-- ─── BOTTOM NAV ─── -->
+  <nav>
+    <button class="nav-btn active" id="nav-home" onclick="goTo('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" id="nav-workout" onclick="goTo('workout')">
+      <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M4 4v16M20 4v16"/></svg>
+      Workout
+    </button>
+    <button class="nav-btn" id="nav-nutrition" onclick="goTo('nutrition')">
+      <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      Nutrisi
+    </button>
+    <button class="nav-btn" id="nav-progress" onclick="goTo('progress')">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Progres
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="goTo('settings')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Setelan
+    </button>
+  </nav>
+</div>
+
+<!-- LOG MODAL -->
+<div class="modal-backdrop" id="log-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 style="margin-bottom:1rem">📝 Catat Pengukuran</h3>
+    <div class="input-group">
+      <div class="label">TANGGAL</div>
+      <input type="date" id="log-date">
+    </div>
+    <div class="input-group">
+      <div class="label">BERAT BADAN (KG)</div>
+      <input type="number" id="log-weight" placeholder="Contoh: 59.5" step="0.1">
+    </div>
+    <div class="input-group">
+      <div class="label">LINGKAR PERUT (CM) - Opsional</div>
+      <input type="number" id="log-waist" placeholder="Contoh: 82" step="0.5">
+    </div>
+    <div class="input-group">
+      <div class="label">CATATAN (Opsional)</div>
+      <input type="text" id="log-note" placeholder="Perasaan, kondisi hari ini...">
+    </div>
+    <button class="btn btn-green" onclick="saveLog()" style="margin-top:.5rem">Simpan</button>
+    <button class="btn btn-ghost" onclick="closeModal()" style="margin-top:.5rem">Batal</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA: 16-WEEK PROGRESSIVE PROGRAM
+// ═══════════════════════════════════════════════════════
+const PHASES = [
+  {id:1,name:"Fondasi",desc:"Bangun kebiasaan dan teknik dasar",weeks:[1,2,3,4],daysPerWeek:3,restDays:[3,5,7]},
+  {id:2,name:"Pembentukan",desc:"Tingkatkan volume dan intensitas",weeks:[5,6,7,8],daysPerWeek:4,restDays:[4,7]},
+  {id:3,name:"Intensitas",desc:"Push harder, burn fat, build muscle",weeks:[9,10,11,12],daysPerWeek:5,restDays:[4,7]},
+  {id:4,name:"Puncak",desc:"Maximum effort, maximum results",weeks:[13,14,15,16],daysPerWeek:5,restDays:[4,7]}
+];
+
+// Exercises library
+const EXLIB = {
+  pu:  {name:"Push Up",         anim:"pushup",   desc:"Dada, bahu, trisep"},
+  squat:{name:"Squat",          anim:"squat",    desc:"Paha, bokong, betis"},
+  su:  {name:"Sit Up",          anim:"situp",    desc:"Perut, core"},
+  pl:  {name:"Plank",           anim:"plank",    desc:"Core, bahu, punggung"},
+  mc:  {name:"Mountain Climber",anim:"mc",       desc:"Full body, kardio"},
+  js:  {name:"Jump Squat",      anim:"jumpsquat",desc:"Explosive, lemak, paha"},
+  lu:  {name:"Lunge",           anim:"lunge",    desc:"Paha, bokong, keseimbangan"},
+  bu:  {name:"Burpee",          anim:"burpee",   desc:"Full body, kardio intensif"},
+  wpu: {name:"Wide Push Up",    anim:"pushup",   desc:"Dada luar, bahu"},
+  dpu: {name:"Diamond Push Up", anim:"pushup",   desc:"Trisep, dada dalam"},
+  hkr: {name:"High Knees",      anim:"mc",       desc:"Kardio, paha"},
+  glb: {name:"Glute Bridge",    anim:"squat",    desc:"Bokong, hamstring"},
+};
+
+// Weekly workout programs (day-by-day)
+function getWeekProgram(w){
+  const ph = w<=4?1:w<=8?2:w<=12?3:4;
+  // Volume scaling
+  const sc = w<=4?1:w<=8?1.3:w<=12?1.6:2;
+  const s=(base)=>Math.round(base*sc);
+  const r=(base)=>Math.round(base*(1+((w-1)*0.05)));
+
+  const programs = {
+    1:[ // Week 1-4 same structure, diff volume
+      [{ex:'pu',sets:3,reps:r(8)},{ex:'squat',sets:3,reps:r(12)},{ex:'pl',sets:3,hold:r(20),isHold:true}],
+      [{ex:'su',sets:3,reps:r(10)},{ex:'lu',sets:3,reps:r(8)},{ex:'mc',sets:2,reps:r(10)}],
+      [{ex:'js',sets:3,reps:r(8)},{ex:'wpu',sets:3,reps:r(6)},{ex:'glb',sets:3,reps:r(12)}],
+    ],
+    2:[ // Phase 2: 4 days
+      [{ex:'pu',sets:s(3),reps:r(10)},{ex:'dpu',sets:3,reps:r(6)},{ex:'pl',sets:3,hold:r(30),isHold:true}],
+      [{ex:'squat',sets:s(4),reps:r(15)},{ex:'lu',sets:3,reps:r(10)},{ex:'js',sets:3,reps:r(12)}],
+      [{ex:'su',sets:s(4),reps:r(15)},{ex:'mc',sets:3,reps:r(20)},{ex:'pl',sets:3,hold:r(30),isHold:true}],
+      [{ex:'bu',sets:3,reps:r(5)},{ex:'wpu',sets:3,reps:r(10)},{ex:'glb',sets:3,reps:r(15)},{ex:'hkr',sets:3,reps:r(20)}],
+    ],
+    3:[ // Phase 3: 5 days
+      [{ex:'pu',sets:s(4),reps:r(12)},{ex:'dpu',sets:4,reps:r(8)},{ex:'mc',sets:3,reps:r(20)}],
+      [{ex:'squat',sets:s(4),reps:r(20)},{ex:'js',sets:4,reps:r(15)},{ex:'lu',sets:4,reps:r(12)}],
+      [{ex:'su',sets:s(4),reps:r(20)},{ex:'pl',sets:4,hold:r(40),isHold:true},{ex:'mc',sets:4,reps:r(25)}],
+      [{ex:'bu',sets:4,reps:r(8)},{ex:'wpu',sets:4,reps:r(12)},{ex:'hkr',sets:3,reps:r(30)}],
+      [{ex:'pu',sets:s(5),reps:r(10)},{ex:'squat',sets:5,reps:r(15)},{ex:'pl',sets:5,hold:r(45),isHold:true},{ex:'glb',sets:4,reps:r(15)}],
+    ],
+    4:[ // Phase 4: 5 days peak
+      [{ex:'pu',sets:s(5),reps:r(15)},{ex:'dpu',sets:5,reps:r(10)},{ex:'mc',sets:4,reps:r(30)},{ex:'pl',sets:3,hold:60,isHold:true}],
+      [{ex:'js',sets:s(5),reps:r(20)},{ex:'squat',sets:5,reps:r(25)},{ex:'lu',sets:5,reps:r(15)},{ex:'glb',sets:4,reps:r(20)}],
+      [{ex:'bu',sets:5,reps:r(10)},{ex:'wpu',sets:4,reps:r(15)},{ex:'su',sets:5,reps:r(25)},{ex:'mc',sets:4,reps:r(30)}],
+      [{ex:'hkr',sets:4,reps:r(40)},{ex:'js',sets:4,reps:r(20)},{ex:'pu',sets:5,reps:r(12)},{ex:'pl',sets:4,hold:60,isHold:true}],
+      [{ex:'bu',sets:5,reps:r(12)},{ex:'squat',sets:5,reps:r(20)},{ex:'dpu',sets:5,reps:r(12)},{ex:'mc',sets:5,reps:r(30)},{ex:'pl',sets:3,hold:60,isHold:true}],
+    ]
+  };
+  const phKey = ph;
+  return programs[phKey];
+}
+
+function getTodayWorkout(w, dayOfWeek){
+  const ph = w<=4?1:w<=8?2:w<=12?3:4;
+  const prog = getWeekProgram(w);
+  const phase = PHASES[ph-1];
+  // dayOfWeek 1=Mon..7=Sun
+  const activeDays = [];
+  for(let d=1;d<=7;d++){
+    if(!phase.restDays.includes(d)) activeDays.push(d);
+    if(activeDays.length>=prog.length) break;
+  }
+  const idx = activeDays.indexOf(dayOfWeek);
+  if(idx===-1) return null; // rest day
+  return prog[idx % prog.length];
+}
+
+// ═══════════════════════════════════════════════════════
+//  APP STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  settings:{
+    fastingMode:false,
+    startDate: new Date().toISOString().split('T')[0],
+    initWeight:60.7,
+    sahur:'04:30',
+    iftar:'18:00',
+    reminderTime:'07:00',
+    notifEnabled:false
+  },
+  logs:[], // [{date,weight,waist,note}]
+  workouts:[], // [{date,week,dayIdx,completed}]
+  checklist:{}, // {date:[{id,done},...]}
+  exProgress:{}, // {date:{exId:setsCompleted}}
+};
+
+function loadState(){
+  try{
+    const s = localStorage.getItem('lf16_state');
+    if(s) state = JSON.parse(s);
+  }catch(e){}
+}
+
+function saveState(){
+  try{ localStorage.setItem('lf16_state', JSON.stringify(state)); }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════
+function today(){ return new Date().toISOString().split('T')[0]; }
+
+function getCurrentWeek(){
+  const start = new Date(state.settings.startDate);
+  const now = new Date();
+  const diff = Math.floor((now - start)/(1000*60*60*24));
+  return Math.min(16, Math.max(1, Math.floor(diff/7)+1));
+}
+
+function getDayOfWeek(){ // 1=Mon..7=Sun
+  const d = new Date().getDay();
+  return d===0?7:d;
+}
+
+function getCurrentPhase(w){
+  return w<=4?1:w<=8?2:w<=12?3:4;
+}
+
+function formatSets(ex){
+  const e = EXLIB[ex.ex];
+  if(ex.isHold) return `${ex.sets} set × ${ex.hold}dtk plank`;
+  return `${ex.sets} set × ${ex.reps} reps`;
+}
+
+function showToast(msg, type='green'){
+  const t = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.style.borderLeftColor = type==='red'?'var(--red)':'var(--green)';
+  el.textContent = msg;
+  t.appendChild(el);
+  setTimeout(()=>el.classList.add('show'),10);
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)},2500);
+}
+
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  if(page==='progress') renderCharts();
+  if(page==='workout') renderWorkoutPage();
+  if(page==='nutrition') renderNutrition();
+  if(page==='home') renderHome();
+}
+
+// ═══════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════
+let timerSec=0, timerTotal=90, timerInterval=null, timerRunning=false;
+
+function setRestTimer(s){ timerTotal=s; timerSec=s; renderTimer(); }
+
+function timerStart(){
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning=false;
+    document.getElementById('timer-start-btn').textContent='▶ Lanjut';
+    return;
+  }
+  if(timerSec<=0) timerSec=timerTotal;
+  timerRunning=true;
+  document.getElementById('timer-start-btn').textContent='⏸ Pause';
+  timerInterval = setInterval(()=>{
+    timerSec--;
+    if(timerSec<=0){
+      clearInterval(timerInterval);
+      timerRunning=false;
+      timerSec=0;
+      document.getElementById('timer-start-btn').textContent='▶ Mulai';
+      showToast('⏰ Istirahat selesai! Lanjut set berikutnya');
+      try{new Audio("data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA...").play();}catch(e){}
+    }
+    renderTimer();
+  },1000);
+}
+
+function timerReset(){
+  clearInterval(timerInterval);
+  timerRunning=false;
+  timerSec=timerTotal;
+  document.getElementById('timer-start-btn').textContent='▶ Mulai';
+  renderTimer();
+}
+
+function renderTimer(){
+  const m=Math.floor(timerSec/60), s=timerSec%60;
+  document.getElementById('timer-display').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const pct = timerTotal>0?(timerSec/timerTotal)*100:0;
+  const bar = document.getElementById('timer-bar');
+  if(bar) bar.setAttribute('width', pct);
+  const disp = document.getElementById('timer-display');
+  if(timerSec<=10 && timerSec>0) disp.style.color='var(--red)';
+  else disp.style.color='var(--green)';
+}
+
+// ═══════════════════════════════════════════════════════
+//  EXERCISE ANIMATION
+// ═══════════════════════════════════════════════════════
+let currentAnimEx = 0;
+let workoutExercises = [];
+
+function setAnimation(animClass, name, detail){
+  const c = document.getElementById('anim-container');
+  c.className = 'anim-wrap anim-'+animClass;
+  document.getElementById('current-ex-name').textContent = name;
+  document.getElementById('current-ex-detail').textContent = detail;
+}
+
+function selectExercise(idx){
+  if(!workoutExercises.length) return;
+  currentAnimEx = idx;
+  const ex = workoutExercises[idx];
+  const lib = EXLIB[ex.ex];
+  setAnimation(lib.anim, lib.name, formatSets(ex));
+  // highlight
+  document.querySelectorAll('.ex-item').forEach((el,i)=>{
+    el.style.background = i===idx?'rgba(0,230,118,.05)':'';
+    el.style.borderRadius = i===idx?'8px':'';
+  });
+  timerReset();
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER: HOME
+// ═══════════════════════════════════════════════════════
+function renderHome(){
+  const w = getCurrentWeek();
+  const now = new Date();
+  const hour = now.getHours();
+  let greet = hour<12?'Selamat Pagi ☀️':hour<15?'Selamat Siang 🌤':hour<18?'Selamat Sore 🌅':'Selamat Malam 🌙';
+  document.getElementById('greet-text').textContent = greet;
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+  document.getElementById('date-text').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('week-label').textContent = `Minggu ${w} / 16`;
+  const pct = Math.round(((w-1)/16)*100);
+  document.getElementById('week-pct').textContent = pct+'%';
+  document.getElementById('main-prog-fill').style.width = pct+'%';
+  document.getElementById('mode-badge').textContent = state.settings.fastingMode?'🌙 Puasa':'Normal';
+  document.getElementById('mode-badge').className = 'tag '+(state.settings.fastingMode?'tag-orange':'tag-green');
+
+  // Week dots
+  const wdEl = document.getElementById('week-dots');
+  wdEl.innerHTML='';
+  for(let i=1;i<=16;i++){
+    const d = document.createElement('div');
+    d.className='wk-dot'+(i<w?' done':i===w?' current':' future');
+    d.textContent=i;
+    wdEl.appendChild(d);
+  }
+
+  // Stats
+  const lastLog = state.logs.length?state.logs[state.logs.length-1]:null;
+  document.getElementById('stat-weight').textContent = lastLog?(lastLog.weight+' kg'):'60.7 kg';
+  document.getElementById('stat-waist').textContent = lastLog&&lastLog.waist?(lastLog.waist+' cm'):'-- cm';
+  if(lastLog){
+    const init = parseFloat(state.settings.initWeight)||60.7;
+    const diff = parseFloat(lastLog.weight)-init;
+    document.getElementById('stat-weight-diff').textContent = (diff<=0?'':'+')+diff.toFixed(1)+' kg dari awal';
+    document.getElementById('stat-weight-diff').style.color = diff<=0?'var(--green)':'var(--red)';
+  }
+
+  // Fasting card
+  const fc = document.getElementById('fasting-card');
+  fc.style.display = state.settings.fastingMode?'block':'none';
+  if(state.settings.fastingMode){
+    document.getElementById('sahur-time').textContent = state.settings.sahur;
+    document.getElementById('iftar-time').textContent = state.settings.iftar;
+    updateFastingCountdown();
+  }
+
+  renderChecklist();
+  renderWorkoutPreview(w);
+}
+
+function updateFastingCountdown(){
+  const el = document.getElementById('fast-remain');
+  if(!el||!state.settings.fastingMode) return;
+  const now = new Date();
+  const [ih,im] = state.settings.iftar.split(':').map(Number);
+  let target = new Date(now);
+  target.setHours(ih,im,0,0);
+  if(target<now) target.setDate(target.getDate()+1);
+  const diff = Math.max(0,target-now);
+  const h=Math.floor(diff/3600000), m=Math.floor((diff%3600000)/60000);
+  el.textContent = `${h}j ${m}m`;
+}
+
+function renderWorkoutPreview(w){
+  const dow = getDayOfWeek();
+  const ph = getCurrentPhase(w);
+  const phase = PHASES[ph-1];
+  const isRest = phase.restDays.includes(dow);
+  const tag = document.getElementById('workout-day-tag');
+  const prev = document.getElementById('workout-preview');
+
+  if(isRest){
+    tag.textContent='Istirahat'; tag.className='tag tag-red';
+    prev.innerHTML='<p style="color:var(--muted);font-size:.85rem">Hari ini hari istirahat. Recovery penting untuk pertumbuhan otot!</p>';
+    return;
+  }
+  tag.textContent='Latihan'; tag.className='tag tag-blue';
+  const today_ex = getTodayWorkout(w, dow);
+  if(!today_ex){prev.innerHTML='<p style="color:var(--muted)">Istirahat</p>';return;}
+  prev.innerHTML = today_ex.slice(0,3).map(ex=>{
+    const lib=EXLIB[ex.ex];
+    return `<div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:.88rem">${lib.name}</span>
+      <span style="font-size:.82rem;color:var(--orange2);font-weight:700">${formatSets(ex)}</span>
+    </div>`;
+  }).join('')+(today_ex.length>3?`<div style="font-size:.75rem;color:var(--muted);padding:.3rem 0">+${today_ex.length-3} latihan lagi...</div>`:'');
+}
+
+function renderChecklist(){
+  const d = today();
+  const w = getCurrentWeek();
+  const dow = getDayOfWeek();
+  const ph = getCurrentPhase(w);
+  const phase = PHASES[ph-1];
+  const isRest = phase.restDays.includes(dow);
+  const isFasting = state.settings.fastingMode;
+
+  // Build checklist items based on day
+  const baseItems = [
+    {id:'water', label:'💧 Minum 8 gelas air'},
+    {id:'sleep', label:'😴 Tidur 7–8 jam malam ini'},
+    {id:'protein', label:'🍗 Makan protein cukup'},
+  ];
+  if(isFasting){
+    baseItems.push({id:'sahur', label:'🌙 Sahur dengan cukup protein'});
+    baseItems.push({id:'iftar', label:'🌙 Berbuka dengan makanan bergizi'});
+  }else{
+    baseItems.push({id:'meal_prep', label:'🍱 Siapkan makanan hari ini'});
+  }
+  if(!isRest){
+    baseItems.push({id:'workout', label:'🏋️ Selesaikan workout hari ini'});
+    baseItems.push({id:'warmup', label:'🔥 Pemanasan 5 menit'});
+  } else {
+    baseItems.push({id:'stretch', label:'🧘 Stretching / jalan santai'});
+  }
+  baseItems.push({id:'log', label:'📊 Catat berat badan (mingguan)'});
+
+  if(!state.checklist[d]) state.checklist[d] = {};
+
+  const el = document.getElementById('daily-checklist');
+  el.innerHTML = baseItems.map(item=>{
+    const done = state.checklist[d][item.id]||false;
+    return `<div class="check-item" onclick="toggleCheck('${item.id}')">
+      <div class="check-box${done?' done':''}" id="cb_${item.id}"></div>
+      <div class="check-text${done?' done':''}" id="ct_${item.id}">${item.label}</div>
+    </div>`;
+  }).join('');
+
+  const total = baseItems.length;
+  const doneCount = baseItems.filter(i=>state.checklist[d][i.id]).length;
+  document.getElementById('check-count').textContent = `${doneCount}/${total}`;
+}
+
+function toggleCheck(id){
+  const d = today();
+  if(!state.checklist[d]) state.checklist[d]={};
+  state.checklist[d][id] = !state.checklist[d][id];
+  saveState();
+  const done = state.checklist[d][id];
+  const cb = document.getElementById('cb_'+id);
+  const ct = document.getElementById('ct_'+id);
+  if(cb) cb.className='check-box'+(done?' done':'');
+  if(ct) ct.className='check-text'+(done?' done':'');
+  // update count
+  const all = Object.values(state.checklist[d]);
+  const total = document.querySelectorAll('.check-item').length;
+  const dc = all.filter(v=>v).length;
+  document.getElementById('check-count').textContent=`${dc}/${total}`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER: WORKOUT PAGE
+// ═══════════════════════════════════════════════════════
+function renderWorkoutPage(){
+  const w = getCurrentWeek();
+  const dow = getDayOfWeek();
+  const ph = getCurrentPhase(w);
+  const phase = PHASES[ph-1];
+  const isRest = phase.restDays.includes(dow);
+
+  document.getElementById('phase-tag').textContent = 'Fase '+ph;
+  document.getElementById('ph-num').textContent = ph;
+  document.getElementById('ph-name').textContent = phase.name;
+  document.getElementById('ph-desc').textContent = phase.desc;
+
+  const card = document.getElementById('ex-list-card');
+  const restCard = document.getElementById('rest-day-card');
+
+  if(isRest){
+    card.style.display='none';
+    restCard.style.display='block';
+    setAnimation('squat','Hari Istirahat','Recovery & stretch');
+    return;
+  }
+  card.style.display='block';
+  restCard.style.display='none';
+
+  const exercises = getTodayWorkout(w, dow)||[];
+  workoutExercises = exercises;
+
+  if(!exercises.length){
+    card.innerHTML='<p style="color:var(--muted)">Tidak ada latihan hari ini.</p>';
+    return;
+  }
+
+  // Set first animation
+  if(exercises[0]){
+    const lib=EXLIB[exercises[0].ex];
+    setAnimation(lib.anim,lib.name,formatSets(exercises[0]));
+  }
+
+  // Render list
+  const d = today();
+  if(!state.exProgress[d]) state.exProgress[d]={};
+
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = exercises.map((ex,i)=>{
+    const lib=EXLIB[ex.ex];
+    const done = state.exProgress[d][ex.ex]||0;
+    const pct = Math.min(100,Math.round((done/ex.sets)*100));
+    return `<div class="ex-item" onclick="selectExercise(${i})" style="cursor:pointer">
+      <div class="ex-header">
+        <span class="ex-title">${lib.name}</span>
+        <span class="ex-sets">${formatSets(ex)}</span>
+      </div>
+      <div style="font-size:.75rem;color:var(--muted)">${lib.desc}</div>
+      <div class="ex-prog"><div class="ex-prog-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:.2rem;display:flex;gap:.4rem">
+        ${Array.from({length:ex.sets},(_, si)=>`<button onclick="event.stopPropagation();markSet('${ex.ex}',${ex.sets},${si+1})" 
+          style="padding:2px 7px;border-radius:5px;border:1px solid ${si<done?'var(--green)':'var(--border)'};
+          background:${si<done?'rgba(0,230,118,.2)':'var(--surface)'};
+          color:${si<done?'var(--green)':'var(--muted)'};font-size:.7rem;cursor:pointer">
+          S${si+1}</button>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markSet(exId, totalSets, setNum){
+  const d = today();
+  if(!state.exProgress[d]) state.exProgress[d]={};
+  state.exProgress[d][exId] = setNum;
+  saveState();
+  renderWorkoutPage();
+  timerSec=timerTotal; timerReset();
+  timerStart();
+}
+
+function completeWorkout(){
+  const d = today();
+  const w = getCurrentWeek();
+  // Log workout
+  if(!state.workouts.find(w=>w.date===d)){
+    state.workouts.push({date:d,week:w,completed:true});
+    saveState();
+  }
+  if(!state.checklist[d]) state.checklist[d]={};
+  state.checklist[d]['workout']=true;
+  saveState();
+  showToast('🎉 Workout selesai! Luar biasa!');
+  // Confetti-like flash
+  document.body.style.transition='background .2s';
+  document.body.style.background='rgba(0,230,118,.1)';
+  setTimeout(()=>{document.body.style.background='';},500);
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER: NUTRITION
+// ═══════════════════════════════════════════════════════
+function renderNutrition(){
+  const isFasting = state.settings.fastingMode;
+  const w = getCurrentWeek();
+  const bw = parseFloat(state.settings.initWeight)||60.7;
+
+  document.getElementById('nut-mode-tag').textContent = isFasting?'🌙 Puasa Ramadan':'Normal';
+  document.getElementById('nut-mode-tag').className='tag '+(isFasting?'tag-orange':'tag-green');
+
+  // Calorie calculation - deficit for fat loss
+  // BMR (Mifflin): 10*60.7 + 6.25*152 - 5*age(est 25) + 5 = ~1525
+  // TDEE with light activity: ~1830, deficit 400 = ~1430 target
+  const cal = isFasting?1400:1600;
+  const prot = Math.round(bw*1.8);
+  document.getElementById('cal-target').textContent = cal+' kkal';
+  document.getElementById('prot-target').textContent = prot+'g';
+
+  const meals = isFasting ? [
+    {time:'SAHUR (03:30–04:30)',name:'Makan Sahur',color:'var(--orange2)',
+     items:'• 2 butir telur rebus / orak arik\n• 150g nasi putih\n• 100g tempe goreng / bakar\n• Sayur bayam / kangkung\n• 2 gelas air putih',
+     macros:['~650 kkal','~40g protein','~75g karbo']},
+    {time:'IFTAR (18:00)',name:'Berbuka Puasa',color:'var(--green)',
+     items:'• 3 butir kurma + air putih hangat (sunnah)\n• Tunggu 15–20 menit\n• 100g ayam dada kukus/panggang\n• 150g nasi putih\n• Sayuran rebus / tumis',
+     macros:['~550 kkal','~35g protein','~65g karbo']},
+    {time:'MALAM (20:00–21:00)',name:'Makan Malam (Opsional)',color:'var(--blue)',
+     items:'• 2 butir telur rebus\n• 100g tempe\n• Sayur bening\n• Air putih 2 gelas',
+     macros:['~300 kkal','~25g protein','~20g karbo']},
+  ] : [
+    {time:'PAGI (07:00)',name:'Sarapan',color:'var(--green)',
+     items:'• 3 butir telur orak arik\n• 100g nasi / 2 slice roti gandum\n• Sayur tumis\n• 2 gelas air',
+     macros:['~420 kkal','~28g protein','~45g karbo']},
+    {time:'SIANG (12:00–13:00)',name:'Makan Siang',color:'var(--orange2)',
+     items:'• 150g ayam dada kukus/panggang\n• 200g nasi putih\n• Sayur / lalapan\n• Tempe 50g',
+     macros:['~600 kkal','~42g protein','~80g karbo']},
+    {time:'SORE (15:30)',name:'Snack Pre-Workout',color:'var(--blue)',
+     items:'• 2 butir telur rebus\n• 1 pisang (opsional)\n• 1 gelas air',
+     macros:['~220 kkal','~14g protein','~30g karbo']},
+    {time:'MALAM (19:00)',name:'Makan Malam',color:'var(--red)',
+     items:'• 100g ayam dada / ikan\n• 100g nasi\n• Sayur rebus banyak\n• Air putih',
+     macros:['~360 kkal','~30g protein','~40g karbo']},
+  ];
+
+  document.getElementById('meal-plan-container').innerHTML = meals.map(m=>`
+    <div class="card meal-card" style="border-left-color:${m.color}">
+      <div class="meal-time">${m.time}</div>
+      <div class="meal-name">${m.name}</div>
+      <div class="meal-items">${m.items.replace(/\n/g,'<br>')}</div>
+      <div class="macro-row">${m.macros.map(mac=>`<span class="macro" style="color:${m.color}">${mac}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER: PROGRESS + CHARTS
+// ═══════════════════════════════════════════════════════
+function renderProgress(){
+  const logs = state.logs;
+  const lastLog = logs.length?logs[logs.length-1]:null;
+  const curW = lastLog?lastLog.weight:parseFloat(state.settings.initWeight)||60.7;
+  const initW = parseFloat(state.settings.initWeight)||60.7;
+  const target = 52;
+
+  document.getElementById('cur-weight-prog').textContent = curW+' kg';
+  const diff = curW - initW;
+  document.getElementById('weight-change').textContent = (diff<=0?'':'+')+diff.toFixed(1)+' kg';
+  document.getElementById('weight-change').style.color = diff<=0?'var(--green)':'var(--red)';
+
+  // Progress bar: how much lost toward target
+  const totalNeeded = initW - target;
+  const achieved = initW - curW;
+  const pct = totalNeeded>0?Math.min(100,Math.max(0,(achieved/totalNeeded)*100)):0;
+  document.getElementById('weight-prog-bar').style.width = pct+'%';
+
+  // Stats
+  const completedWorkouts = state.workouts.filter(w=>w.completed).length;
+  document.getElementById('stat-sessions').textContent = completedWorkouts;
+  const streak = calcStreak();
+  document.getElementById('stat-streak').textContent = streak+'🔥';
+  document.getElementById('stat-wk').textContent = getCurrentWeek();
+
+  // Log list
+  const el = document.getElementById('weight-log-list');
+  if(!logs.length){
+    el.innerHTML='<p style="color:var(--muted);font-size:.85rem;text-align:center;padding:1rem">Belum ada data. Klik "+ Catat" untuk mulai.</p>';
+  } else {
+    el.innerHTML = [...logs].reverse().slice(0,10).map((log,i,arr)=>{
+      const prev = arr[i+1];
+      const diff = prev?(log.weight-prev.weight):0;
+      const diffStr = prev?(diff<=0?`<span class="wl-diff diff-down">▼ ${Math.abs(diff).toFixed(1)}kg</span>`:`<span class="wl-diff diff-up">▲ ${diff.toFixed(1)}kg</span>`):'';
+      return `<div class="weight-log-item">
+        <div>
+          <div class="wl-date">${log.date}</div>
+          ${log.waist?`<div style="font-size:.72rem;color:var(--muted)">Perut: ${log.waist} cm</div>`:''}
+          ${log.note?`<div style="font-size:.72rem;color:var(--blue)">${log.note}</div>`:''}
+        </div>
+        <div style="text-align:right">
+          <div class="wl-val">${log.weight} kg</div>
+          ${diffStr}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function calcStreak(){
+  if(!state.workouts.length) return 0;
+  const dates = state.workouts.filter(w=>w.completed).map(w=>w.date).sort();
+  if(!dates.length) return 0;
+  let streak=1, d=new Date(dates[dates.length-1]);
+  for(let i=dates.length-2;i>=0;i--){
+    const prev = new Date(dates[i]);
+    const diff = (d-prev)/(1000*60*60*24);
+    if(diff<=2) {streak++;d=prev;}
+    else break;
+  }
+  return streak;
+}
+
+function renderCharts(){
+  renderProgress();
+  drawChart('weightChart', state.logs.map(l=>l.date), state.logs.map(l=>l.weight), 'Berat (kg)', '#00e676', 45, 65);
+  const waistData = state.logs.filter(l=>l.waist);
+  drawChart('waistChart', waistData.map(l=>l.date), waistData.map(l=>l.waist), 'Perut (cm)', '#00b4d8', 70, 95);
+}
+
+function drawChart(canvasId, labels, data, ylabel, color, ymin, ymax){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  const W = canvas.offsetWidth;
+  const H = parseInt(canvas.getAttribute('height'))||160;
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.scale(dpr,dpr);
+
+  const pad={top:15,right:15,bottom:30,left:42};
+  const cw=W-pad.left-pad.right, ch=H-pad.top-pad.bottom;
+
+  // Background
+  ctx.fillStyle='#161b22'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#1c2333'; ctx.roundRect(pad.left,pad.top,cw,ch,8); ctx.fill();
+
+  if(!data.length){
+    ctx.fillStyle='#8b949e';ctx.font='13px Nunito';ctx.textAlign='center';
+    ctx.fillText('Belum ada data',W/2,H/2);return;
+  }
+
+  // Grid lines
+  ctx.strokeStyle='#30363d'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y = pad.top+ch-(i/4)*ch;
+    ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+cw,y);ctx.stroke();
+    const val = ymin+(i/4)*(ymax-ymin);
+    ctx.fillStyle='#8b949e';ctx.font='9px Nunito';ctx.textAlign='right';
+    ctx.fillText(val.toFixed(0),pad.left-5,y+3);
+  }
+
+  if(data.length===1){
+    const x=pad.left+cw/2, y=pad.top+ch-(data[0]-ymin)/(ymax-ymin)*ch;
+    ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    return;
+  }
+
+  // Line
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=pad.left+(i/(data.length-1))*cw;
+    const y=pad.top+ch-Math.max(0,Math.min(1,(v-ymin)/(ymax-ymin)))*ch;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.stroke();
+
+  // Area fill
+  ctx.lineTo(pad.left+cw,pad.top+ch);ctx.lineTo(pad.left,pad.top+ch);ctx.closePath();
+  const grad=ctx.createLinearGradient(0,pad.top,0,pad.top+ch);
+  grad.addColorStop(0,color+'44');grad.addColorStop(1,color+'00');
+  ctx.fillStyle=grad;ctx.fill();
+
+  // Dots & labels
+  data.forEach((v,i)=>{
+    const x=pad.left+(i/(data.length-1))*cw;
+    const y=pad.top+ch-Math.max(0,Math.min(1,(v-ymin)/(ymax-ymin)))*ch;
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();
+    ctx.strokeStyle='#0d1117';ctx.lineWidth=2;ctx.stroke();
+    // X label
+    if(labels[i]){
+      const short=labels[i].slice(5);
+      ctx.fillStyle='#8b949e';ctx.font='9px Nunito';ctx.textAlign='center';
+      if(data.length<=8||(i%Math.ceil(data.length/8)===0))
+        ctx.fillText(short,x,pad.top+ch+14);
+    }
+    // Value label
+    ctx.fillStyle=color;ctx.font='bold 10px Nunito';ctx.textAlign='center';
+    ctx.fillText(v,x,y-8);
+  });
+
+  // Target line for weight chart
+  if(ylabel.includes('Berat') && ymin<=52 && 52<=ymax){
+    const ty=pad.top+ch-((52-ymin)/(ymax-ymin))*ch;
+    ctx.beginPath();ctx.setLineDash([4,4]);
+    ctx.moveTo(pad.left,ty);ctx.lineTo(pad.left+cw,ty);
+    ctx.strokeStyle='#ff6d00';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#ff6d00';ctx.font='bold 9px Nunito';ctx.textAlign='right';
+    ctx.fillText('target 52kg',pad.left+cw-2,ty-3);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  LOG MODAL
+// ═══════════════════════════════════════════════════════
+function openLogModal(){
+  document.getElementById('log-date').value = today();
+  document.getElementById('log-weight').value='';
+  document.getElementById('log-waist').value='';
+  document.getElementById('log-note').value='';
+  document.getElementById('log-modal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('log-modal').classList.remove('open');
+}
+
+document.getElementById('log-modal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+function saveLog(){
+  const date=document.getElementById('log-date').value;
+  const weight=parseFloat(document.getElementById('log-weight').value);
+  const waist=parseFloat(document.getElementById('log-waist').value)||null;
+  const note=document.getElementById('log-note').value.trim();
+  if(!date||isNaN(weight)||weight<30||weight>200){showToast('Masukkan berat yang valid!','red');return;}
+  // Remove existing for same date
+  state.logs = state.logs.filter(l=>l.date!==date);
+  state.logs.push({date,weight,waist,note});
+  state.logs.sort((a,b)=>a.date.localeCompare(b.date));
+  saveState();
+  closeModal();
+  showToast('✓ Data tersimpan!');
+  renderCharts();
+}
+
+function clearLogs(){
+  if(!confirm('Hapus semua data pengukuran?')) return;
+  state.logs=[];
+  saveState();
+  renderCharts();
+  showToast('Data dihapus','red');
+}
+
+// ═══════════════════════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════════════════════
+function loadSettings(){
+  const s = state.settings;
+  document.getElementById('fasting-toggle').checked = s.fastingMode;
+  document.getElementById('sahur-input').value = s.sahur;
+  document.getElementById('iftar-input').value = s.iftar;
+  document.getElementById('start-date-input').value = s.startDate;
+  document.getElementById('init-weight-input').value = s.initWeight;
+  document.getElementById('reminder-time').value = s.reminderTime||'07:00';
+  document.getElementById('notif-toggle').checked = s.notifEnabled||false;
+}
+
+function saveSettings(){
+  state.settings.fastingMode = document.getElementById('fasting-toggle').checked;
+  state.settings.sahur = document.getElementById('sahur-input').value;
+  state.settings.iftar = document.getElementById('iftar-input').value;
+  state.settings.startDate = document.getElementById('start-date-input').value;
+  state.settings.initWeight = parseFloat(document.getElementById('init-weight-input').value)||60.7;
+  state.settings.reminderTime = document.getElementById('reminder-time').value;
+  saveState();
+  renderHome();
+}
+
+function toggleFasting(){
+  saveSettings();
+  const isFasting = state.settings.fastingMode;
+  showToast(isFasting?'🌙 Mode Puasa aktif':'☀️ Mode Normal aktif');
+}
+
+function toggleNotif(){
+  if(document.getElementById('notif-toggle').checked){
+    Notification.requestPermission().then(p=>{
+      state.settings.notifEnabled = p==='granted';
+      document.getElementById('notif-toggle').checked = p==='granted';
+      if(p==='granted') showToast('🔔 Notifikasi diaktifkan');
+      else { showToast('❌ Izin notifikasi ditolak','red'); }
+      saveSettings();
+    });
+  } else {
+    state.settings.notifEnabled = false;
+    saveSettings();
+  }
+}
+
+function scheduleReminder(){
+  if(!state.settings.notifEnabled || !('Notification' in window)) return;
+  const [h,m] = (state.settings.reminderTime||'07:00').split(':').map(Number);
+  const now = new Date();
+  let next = new Date(now);
+  next.setHours(h,m,0,0);
+  if(next<=now) next.setDate(next.getDate()+1);
+  const delay = next-now;
+  setTimeout(()=>{
+    if(Notification.permission==='granted'){
+      new Notification('LeanFit 16W 💪',{
+        body:'Waktunya workout! Jangan skip hari ini ya!',
+        icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💪</text></svg>'
+      });
+    }
+    scheduleReminder(); // reschedule for next day
+  }, delay);
+}
+
+function resetWeekPrompt(){
+  if(!confirm('Reset tanggal mulai ke hari ini?')) return;
+  state.settings.startDate = today();
+  document.getElementById('start-date-input').value = today();
+  saveSettings();
+  showToast('✓ Program direset dari hari ini');
+}
+
+function exportData(){
+  const json = JSON.stringify(state, null, 2);
+  try{
+    navigator.clipboard.writeText(json).then(()=>showToast('✓ Data disalin ke clipboard'));
+  }catch(e){
+    // fallback: show in alert
+    prompt('Salin data berikut:', json);
+  }
+}
+
+function dangerReset(){
+  if(!confirm('HAPUS SEMUA DATA? Ini tidak bisa dibatalkan!')) return;
+  if(!confirm('Yakin? Semua progres akan hilang!')) return;
+  localStorage.removeItem('lf16_state');
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════════════
+//  PWA: MANIFEST + SERVICE WORKER
+// ═══════════════════════════════════════════════════════
+function injectManifest(){
+  const manifest = {
+    name:"LeanFit 16 Weeks",
+    short_name:"LeanFit",
+    description:"Program transformasi 16 minggu – lean muscular",
+    start_url:"./",
+    display:"standalone",
+    background_color:"#0d1117",
+    theme_color:"#0d1117",
+    orientation:"portrait",
+    icons:[
+      {src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230d1117'/><text x='256' y='340' font-size='280' text-anchor='middle' fill='%2300e676'>💪</text></svg>",sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel='manifest'; link.href=url;
+  document.head.appendChild(link);
+}
+
+function registerSW(){
+  if(!('serviceWorker' in navigator)) return;
+  const swCode = `
+const CACHE='leanfit-v1';
+const ASSETS=[];
+self.addEventListener('install',e=>{self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET') return;
+  e.respondWith(
+    caches.match(e.request).then(cached=>{
+      if(cached) return cached;
+      return fetch(e.request).then(resp=>{
+        if(resp&&resp.status===200){
+          const clone=resp.clone();
+          caches.open(CACHE).then(c=>c.put(e.request,clone));
+        }
+        return resp;
+      }).catch(()=>cached||new Response('Offline',{status:503}));
+    })
+  );
+});`;
+  const blob = new Blob([swCode],{type:'application/javascript'});
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(()=>{});
+}
+
+// PWA Install prompt
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+function triggerInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(()=>{
+      deferredPrompt=null;
+      document.getElementById('install-banner').classList.remove('show');
+    });
+  } else {
+    showToast('Buka via Chrome & kunjungi Settings → "Add to Home screen"');
+  }
+}
+
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install-banner').classList.remove('show');
+  showToast('🎉 App berhasil diinstall!');
+});
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+function init(){
+  loadState();
+  injectManifest();
+  registerSW();
+  timerSec=timerTotal;
+  renderTimer();
+
+  // Set default start date if not set
+  if(!state.settings.startDate) {
+    state.settings.startDate = today();
+    saveState();
+  }
+
+  loadSettings();
+  renderHome();
+  renderWorkoutPage();
+
+  // Hide splash
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    document.getElementById('app').classList.add('ready');
+    setTimeout(()=>document.getElementById('splash').remove(),600);
+  }, 1800);
+
+  // Periodic updates
+  setInterval(()=>{
+    updateFastingCountdown();
+  }, 60000);
+
+  scheduleReminder();
+
+  // First-time log prompt
+  if(!state.logs.length){
+    setTimeout(()=>{
+      showToast('👋 Catat berat awalmu di menu Progres!');
+    }, 2500);
+  }
+
+  // Canvas roundRect polyfill
+  if(!CanvasRenderingContext2D.prototype.roundRect){
+    CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+      this.beginPath();this.moveTo(x+r,y);this.lineTo(x+w-r,y);
+      this.arcTo(x+w,y,x+w,y+r,r);this.lineTo(x+w,y+h-r);
+      this.arcTo(x+w,y+h,x+w-r,y+h,r);this.lineTo(x+r,y+h);
+      this.arcTo(x,y+h,x,y+h-r,r);this.lineTo(x,y+r);
+      this.arcTo(x,y,x+r,y,r);this.closePath();
+      return this;
+    };
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('resize', ()=>{
+  const page = document.querySelector('.page.active');
+  if(page && page.id==='page-progress') renderCharts();
+});
+</script>
+</body>
+  </html>
